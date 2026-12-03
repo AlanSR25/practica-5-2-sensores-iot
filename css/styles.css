@@ -1,0 +1,236 @@
+:root {
+  --bg-page: #0b1120;
+  --bg-card: #111827;
+  --bg-card-alt: #162033;
+  --border-subtle: rgba(148, 163, 184, 0.22);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-cyan: #38bdf8;
+  --accent-green: #22c55e;
+  --accent-amber: #f59e0b;
+  --accent-red: #ef4444;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: radial-gradient(circle at top left, #172554 0%, var(--bg-page) 48%);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--accent-cyan) !important;
+  outline-offset: 2px;
+}
+
+.sensor-card {
+  background: rgba(17, 24, 39, 0.92);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+/* Escenario visual 3D del teléfono + brújula relativa */
+.phone-stage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem;
+  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.12), #020617 70%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.85rem;
+  perspective: 600px;
+}
+
+.phone-3d-wrap {
+  width: 120px;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-3d {
+  width: 84px;
+  height: 152px;
+  border-radius: 16px;
+  border: 3px solid var(--accent-cyan);
+  background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 6px;
+  transition: transform 0.08s linear;
+  transform-style: preserve-3d;
+}
+
+.phone-notch {
+  width: 28px;
+  height: 5px;
+  border-radius: 999px;
+  background: #475569;
+}
+
+.phone-screen-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent-cyan);
+  line-height: 1.15;
+}
+
+.phone-home-bar {
+  width: 24px;
+  height: 3px;
+  border-radius: 999px;
+  background: #64748b;
+}
+
+.compass-ring {
+  position: relative;
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  border: 2px solid var(--border-subtle);
+  background: rgba(2, 6, 23, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compass-needle {
+  position: absolute;
+  width: 4px;
+  height: 52px;
+  top: 16px;
+  left: calc(50% - 2px);
+  background: linear-gradient(to top, transparent 0%, var(--accent-amber) 100%);
+  border-radius: 999px;
+  transform-origin: bottom center;
+  transition: transform 0.08s linear;
+}
+
+.compass-center {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #0f172a;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.compass-mark {
+  position: absolute;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.compass-mark.n { top: 4px; left: 50%; transform: translateX(-50%); color: var(--accent-cyan); }
+.compass-mark.s { bottom: 4px; left: 50%; transform: translateX(-50%); }
+.compass-mark.e { right: 6px; top: 50%; transform: translateY(-50%); }
+.compass-mark.w { left: 6px; top: 50%; transform: translateY(-50%); }
+
+/* Botón Dead-Man Switch (habilitación mantenida) */
+.btn-hold-enable {
+  min-height: 58px;
+  font-weight: 800;
+  border-width: 2px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.btn-hold-enable.holding {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  border-color: #86efac;
+  color: #fff;
+  box-shadow: 0 0 0 0.25rem rgba(34, 197, 94, 0.35);
+}
+
+.btn-stop-emergency {
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  border: 2px solid #fca5a5;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  min-height: 54px;
+}
+
+.btn-stop-emergency:hover,
+.btn-stop-emergency:focus-visible {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: #fff;
+  box-shadow: 0 0 0 0.25rem rgba(239, 68, 68, 0.35);
+}
+
+.btn-touch {
+  min-height: 44px;
+}
+
+.state-pill {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+}
+
+.telemetry-box {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.65rem;
+  padding: 0.65rem;
+}
+
+.telemetry-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.telemetry-value {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.console-box {
+  background: #020617;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.65rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  height: 200px;
+  overflow-y: auto;
+  padding: 0.7rem;
+}
+
+.console-line {
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+  padding: 0.2rem 0;
+  word-break: break-word;
+}
+
+footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(2, 6, 23, 0.85);
+  padding: 1rem 0;
+}
