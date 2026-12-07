@@ -7,10 +7,10 @@
  */
 
 export const DEFAULT_SHAKE_OPTIONS = {
-  thresholdMs2: 5.0,
-  brakeRatio: 0.4,       // Frenado contrario mínimo (40% del umbral)
-  brakeMinMs: 80,        // Ventana de frenado: 100–300 ms nominal (tolerancia 80–320 ms)
-  brakeMaxMs: 320,
+  thresholdMs2: 4.0,
+  brakeRatio: 0.3,       // Frenado contrario mínimo (30% del umbral)
+  brakeMinMs: 50,        // Ventana tolerante para teléfonos reales
+  brakeMaxMs: 420,
   cooldownMs: 800,       // Bloqueo anti-doble disparo
 };
 

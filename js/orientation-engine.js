@@ -141,52 +141,88 @@ export function evaluateOrientation(sample, calibration, options = {}, prevGestu
   const candidates = [];
 
   // 1. Eje Beta (adelante/atrás): inclinar punta del teléfono hacia adelante reduce beta (Δbeta negativo -> AVANZAR)
+  let betaCand = null;
   if (relBeta <= -trackEnter || (prevGesture === "AVANZAR" && relBeta <= -trackExit)) {
-    candidates.push({ gesture: "AVANZAR", axis: "beta", magnitude: Math.abs(relBeta), detail: `Δbeta ${relBeta}°` });
+    betaCand = { gesture: "AVANZAR", axis: "beta", magnitude: Math.abs(relBeta), detail: `Δbeta ${relBeta}°` };
   } else if (relBeta >= trackEnter || (prevGesture === "RETROCEDER" && relBeta >= trackExit)) {
-    candidates.push({ gesture: "RETROCEDER", axis: "beta", magnitude: Math.abs(relBeta), detail: `Δbeta +${relBeta}°` });
+    betaCand = { gesture: "RETROCEDER", axis: "beta", magnitude: Math.abs(relBeta), detail: `Δbeta +${relBeta}°` };
   }
 
   // 2. Eje Gamma (inclinación lateral izquierda/derecha -> orugas)
+  let gammaCand = null;
   if (relGamma <= -trackEnter || (prevGesture === "GIRAR_IZQUIERDA" && relGamma <= -trackExit)) {
-    candidates.push({ gesture: "GIRAR_IZQUIERDA", axis: "gamma", magnitude: Math.abs(relGamma), detail: `Δgamma ${relGamma}°` });
+    gammaCand = { gesture: "GIRAR_IZQUIERDA", axis: "gamma", magnitude: Math.abs(relGamma), detail: `Δgamma ${relGamma}°` };
   } else if (relGamma >= trackEnter || (prevGesture === "GIRAR_DERECHA" && relGamma >= trackExit)) {
-    candidates.push({ gesture: "GIRAR_DERECHA", axis: "gamma", magnitude: Math.abs(relGamma), detail: `Δgamma +${relGamma}°` });
+    gammaCand = { gesture: "GIRAR_DERECHA", axis: "gamma", magnitude: Math.abs(relGamma), detail: `Δgamma +${relGamma}°` };
   }
 
-  // 3. Eje Alpha circular (rotación horizontal relativa -> giro de cabina)
-  if (relAlpha >= cabinEnter || (prevGesture === "CABINA_IZQUIERDA" && relAlpha >= cabinExit)) {
-    candidates.push({ gesture: "CABINA_IZQUIERDA", axis: "alpha", magnitude: Math.abs(relAlpha), detail: `Δalpha +${relAlpha}°` });
-  } else if (relAlpha <= -cabinEnter || (prevGesture === "CABINA_DERECHA" && relAlpha <= -cabinExit)) {
-    candidates.push({ gesture: "CABINA_DERECHA", axis: "alpha", magnitude: Math.abs(relAlpha), detail: `Δalpha ${relAlpha}°` });
-  }
-
-  // Conflicto: dos o más ejes activos simultáneamente -> DETENER por seguridad
-  if (candidates.length > 1) {
-    const names = candidates.map((c) => c.gesture).join(" + ");
+  // Conflicto real en orugas: si beta y gamma están ambos muy inclinados y parecidos (diagonal ambigua) -> DETENER
+  if (betaCand && gammaCand) {
+    const diffMag = Math.abs(betaCand.magnitude - gammaCand.magnitude);
+    if (diffMag < 8) {
+      return {
+        gesture: "CONFLICT",
+        isNeutral: false,
+        conflict: true,
+        immediateStop: true,
+        relAlpha,
+        relBeta,
+        relGamma,
+        reason: `Conflicto simultáneo (${betaCand.gesture} + ${gammaCand.gesture}) → DETENER`,
+      };
+    }
+    // Si un eje domina claramente al otro por >= 8°, elegir el eje dominante para control natural
+    const winner = betaCand.magnitude >= gammaCand.magnitude ? betaCand : gammaCand;
     return {
-      gesture: "CONFLICT",
-      isNeutral: false,
-      conflict: true,
-      immediateStop: true,
-      relAlpha,
-      relBeta,
-      relGamma,
-      reason: `Conflicto simultáneo (${names}) → DETENER`,
-    };
-  }
-
-  if (candidates.length === 1) {
-    const c = candidates[0];
-    return {
-      gesture: c.gesture,
+      gesture: winner.gesture,
       isNeutral: false,
       conflict: false,
       immediateStop: false,
       relAlpha,
       relBeta,
       relGamma,
-      reason: `${c.gesture} (${c.detail})`,
+      reason: `${winner.gesture} (${winner.detail})`,
+    };
+  }
+
+  // Si hay inclinación clara en beta o gamma, priorizar sobre alpha (evita falsos conflictos por acoplamiento Euler)
+  const trackWinner = betaCand || gammaCand;
+  if (trackWinner) {
+    return {
+      gesture: trackWinner.gesture,
+      isNeutral: false,
+      conflict: false,
+      immediateStop: false,
+      relAlpha,
+      relBeta,
+      relGamma,
+      reason: `${trackWinner.gesture} (${trackWinner.detail})`,
+    };
+  }
+
+  // 3. Eje Alpha circular (solo cuando beta y gamma están en neutral -> giro horizontal limpio)
+  if (relAlpha >= cabinEnter || (prevGesture === "CABINA_IZQUIERDA" && relAlpha >= cabinExit)) {
+    return {
+      gesture: "CABINA_IZQUIERDA",
+      isNeutral: false,
+      conflict: false,
+      immediateStop: false,
+      relAlpha,
+      relBeta,
+      relGamma,
+      reason: `CABINA_IZQUIERDA (Δalpha +${relAlpha}°)`,
+    };
+  }
+  if (relAlpha <= -cabinEnter || (prevGesture === "CABINA_DERECHA" && relAlpha <= -cabinExit)) {
+    return {
+      gesture: "CABINA_DERECHA",
+      isNeutral: false,
+      conflict: false,
+      immediateStop: false,
+      relAlpha,
+      relBeta,
+      relGamma,
+      reason: `CABINA_DERECHA (Δalpha ${relAlpha}°)`,
     };
   }
 

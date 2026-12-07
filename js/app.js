@@ -36,6 +36,7 @@ let usingDesktopSimulator = false;
 
 let apiAvailable = false;
 let wsAvailable = false;
+let autoArmPending = false;
 
 function getSelectedVehicleId() {
   return Number(ui.dom.selectVehiculo?.value || CONFIG.DEFAULT_VEHICLE_ID);
@@ -100,9 +101,24 @@ function processOrientationSample(rawSample) {
   lastFilteredOrientation = filtered;
   lastValidSampleAtMs = performance.now();
 
+  // Auto-calibrar la primera lectura si el usuario aún no calibró manualmente
+  if (!calibration) {
+    calibration = buildOrientationCalibration(rawSample);
+  }
+
   const ev = evaluateOrientation(filtered, calibration, getOrientationOptions(), lastOrientationEval.gesture);
   lastOrientationEval = ev;
   ui.updateOrientationDisplay(filtered, ev);
+
+  if (autoArmPending && sensorManager.active && apiAvailable && wsAvailable && api.getToken() && ev.isNeutral) {
+    autoArmPending = false;
+    try {
+      controller.armar({ isNeutral: true });
+      ui.showAlert(`Modo Probar listo: sensores calibrados y envío real ARMADO hacia Unidad #${getSelectedVehicleId()}. Mantén presionado el botón verde para mover.`, "success");
+    } catch {
+      // ignore
+    }
+  }
 
   const suspendOrientation = shakeDetector.isSuspendingOrientation(filtered.timestampMs);
   controller.actualizar(ev, filtered.timestampMs, { suspendOrientation });
@@ -448,11 +464,56 @@ function bindEvents() {
     }
   });
 
+  // Botón Probar dentro del modal de Login: inicia sesión, conecta WSS, activa sensores y arma automáticamente
+  ui.dom.btnProbarModal?.addEventListener("click", async () => {
+    try {
+      ui.hideAlert();
+      ui.authModal?.hide();
+      autoArmPending = true;
+
+      if (!api.getToken()) {
+        const res = await api.login("cliente1@gmail.com", "Cliente123!");
+        ui.setAuthUser(res.usuario);
+        ui.log("PROBAR", `Sesión rápida iniciada (${res.usuario.correo}).`, "success");
+      }
+
+      if (!sensorManager.active) {
+        try {
+          orientationFilter.reset();
+          shakeDetector.reset();
+          calibration = null;
+          await sensorManager.requestPermissionsAndStart();
+          controller.iniciar({ local: true });
+        } catch (sensorErr) {
+          ui.log("SENSORES", `Sensores no disponibles aquí: ${sensorErr.message}`, "warn");
+        }
+      }
+
+      await checkHealth();
+      await sincronizarCatalogoYVehiculos();
+      conectarWssUnidad();
+    } catch (err) {
+      autoArmPending = false;
+      ui.showAlert(`Error en acceso rápido Probar: ${err.message}`, "danger");
+      ui.log("ERROR", `Probar falló: ${err.message}`, "error");
+    }
+  });
+
   // Eventos WSS
   ws.onStatusChange(async (status, detail) => {
     wsAvailable = status === WsStatus.ONLINE;
     ui.setWsStatus(status);
     if (detail) ui.log("WSS", `${status}: ${detail}`, status === WsStatus.ONLINE ? "success" : "warn");
+    if (status === WsStatus.ONLINE && autoArmPending && sensorManager.active && apiAvailable) {
+      if (lastRawOrientation) calibration = buildOrientationCalibration(lastRawOrientation);
+      try {
+        controller.armar({ isNeutral: true });
+        autoArmPending = false;
+        ui.showAlert(`Modo Probar listo: envío real ARMADO hacia Unidad #${getSelectedVehicleId()}. Mantén presionado el botón verde para mover.`, "success");
+      } catch {
+        // se armará al recibir la primera muestra neutral
+      }
+    }
     if (status !== WsStatus.ONLINE && controller.armed) {
       ui.setHoldVisual(false);
       await controller.desarmar("Desconexión WSS", apiAvailable);

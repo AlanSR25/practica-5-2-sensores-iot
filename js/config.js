@@ -43,9 +43,9 @@ export const CONFIG = {
     emaAlpha: 0.35,           // Filtro pasa-bajas EMA contra ruido inercial
     confirmHoldMs: 250,       // Estabilidad requerida antes de emitir transición
     staleSensorMs: 700,       // Tiempo máximo sin muestras válidas antes de STOP
-    shakeThresholdMs2: 5.0,   // Umbral inicial sacudida vertical: 5 m/s²
-    shakeBrakeMinMs: 80,      // Ventana mínima para fase de frenado contrario (100–300 ms nominal)
-    shakeBrakeMaxMs: 320,     // Ventana máxima para fase de frenado contrario
+    shakeThresholdMs2: 4.0,   // Umbral calibrado para sacudida vertical en teléfono
+    shakeBrakeMinMs: 50,      // Ventana mínima para fase de frenado contrario
+    shakeBrakeMaxMs: 420,     // Ventana máxima para fase de frenado contrario
     shakeCooldownMs: 800,     // Bloqueo anti-doble disparo: 800 ms
     shakePulseMs: 500,        // Duración de pulso simulado antes de emitir DETENER: 500 ms
   },
