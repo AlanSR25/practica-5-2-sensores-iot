@@ -200,29 +200,29 @@ export function evaluateOrientation(sample, calibration, options = {}, prevGestu
     };
   }
 
-  // 3. Eje Alpha circular (solo cuando beta y gamma están en neutral -> giro horizontal limpio)
-  if (relAlpha >= cabinEnter || (prevGesture === "CABINA_IZQUIERDA" && relAlpha >= cabinExit)) {
+  // 3. Eje Alpha circular (rotación horizontal relativa -> girar izquierda / derecha)
+  if (relAlpha >= cabinEnter || (prevGesture === "GIRAR_IZQUIERDA" && relAlpha >= cabinExit)) {
     return {
-      gesture: "CABINA_IZQUIERDA",
+      gesture: "GIRAR_IZQUIERDA",
       isNeutral: false,
       conflict: false,
       immediateStop: false,
       relAlpha,
       relBeta,
       relGamma,
-      reason: `CABINA_IZQUIERDA (Δalpha +${relAlpha}°)`,
+      reason: `GIRAR_IZQUIERDA (Δalpha +${relAlpha}°)`,
     };
   }
-  if (relAlpha <= -cabinEnter || (prevGesture === "CABINA_DERECHA" && relAlpha <= -cabinExit)) {
+  if (relAlpha <= -cabinEnter || (prevGesture === "GIRAR_DERECHA" && relAlpha <= -cabinExit)) {
     return {
-      gesture: "CABINA_DERECHA",
+      gesture: "GIRAR_DERECHA",
       isNeutral: false,
       conflict: false,
       immediateStop: false,
       relAlpha,
       relBeta,
       relGamma,
-      reason: `CABINA_DERECHA (Δalpha ${relAlpha}°)`,
+      reason: `GIRAR_DERECHA (Δalpha ${relAlpha}°)`,
     };
   }
 

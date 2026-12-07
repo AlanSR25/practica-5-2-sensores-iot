@@ -265,25 +265,25 @@
           </div>
           <div class="mb-2">
             <label for="simGamma" class="form-label small mb-0 d-flex justify-content-between">
-              <span>Gamma (Orugas Izq / Der)</span><span id="simGammaVal">0°</span>
+              <span>Gamma (Girar Izquierda / Derecha)</span><span id="simGammaVal">0°</span>
             </label>
             <input id="simGamma" type="range" class="form-range" min="-45" max="45" value="0" />
           </div>
           <div class="mb-2">
             <label for="simAlpha" class="form-label small mb-0 d-flex justify-content-between">
-              <span>Alpha (Cabina / Giro horizontal)</span><span id="simAlphaVal">0°</span>
+              <span>Alpha (Giro horizontal Izq / Der)</span><span id="simAlphaVal">0°</span>
             </label>
             <input id="simAlpha" type="range" class="form-range" min="0" max="359" value="0" />
           </div>
           <div class="row g-2">
             <div class="col-6">
               <button id="btnSimShakeUp" type="button" class="btn btn-sm btn-outline-info w-100">
-                <i class="bi bi-arrow-up-circle me-1"></i>Sacudida Arriba
+                <i class="bi bi-arrow-up-circle me-1"></i>Sacudida Subir
               </button>
             </div>
             <div class="col-6">
               <button id="btnSimShakeDown" type="button" class="btn btn-sm btn-outline-warning w-100">
-                <i class="bi bi-arrow-down-circle me-1"></i>Sacudida Abajo
+                <i class="bi bi-arrow-down-circle me-1"></i>Sacudida Bajar
               </button>
             </div>
           </div>
@@ -296,16 +296,16 @@
           </h2>
           <div class="row g-2">
             <div class="col-4">
-              <label for="inputTrackDeadzone" class="form-label small text-secondary mb-0">Orugas (°)</label>
+              <label for="inputTrackDeadzone" class="form-label small text-secondary mb-0">Inclinación (°)</label>
               <input id="inputTrackDeadzone" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="5" max="25" value="10" />
             </div>
             <div class="col-4">
-              <label for="inputCabinDeadzone" class="form-label small text-secondary mb-0">Cabina (°)</label>
+              <label for="inputCabinDeadzone" class="form-label small text-secondary mb-0">Rotación α (°)</label>
               <input id="inputCabinDeadzone" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="8" max="35" value="15" />
             </div>
             <div class="col-4">
               <label for="inputShakeThreshold" class="form-label small text-secondary mb-0">Sacudida (m/s²)</label>
-              <input id="inputShakeThreshold" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="2" max="15" step="0.5" value="5" />
+              <input id="inputShakeThreshold" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="2" max="15" step="0.5" value="4" />
             </div>
           </div>
         </section>
@@ -356,20 +356,20 @@
             </tr>
             <tr>
               <td>Inclinación lateral (<code>gamma</code>)</td>
-              <td><code>Δgamma &lt; −10°</code> / <code>&gt; +10°</code> (orugas)</td>
-              <td>GIRAR_IZQUIERDA / DERECHA</td>
+              <td><code>Δgamma &lt; −10°</code> / <code>&gt; +10°</code></td>
+              <td>GIRAR_IZQUIERDA / GIRAR_DERECHA</td>
               <td><code>3</code> / <code>4</code></td>
             </tr>
             <tr>
               <td>Rotación horizontal (<code>alpha</code>)</td>
               <td><code>Δalpha</code> circular (−180°…180°) &gt; ±15°</td>
-              <td>CABINA_IZQ / DER (giro horizontal)</td>
+              <td>GIRAR_IZQUIERDA / GIRAR_DERECHA</td>
               <td><code>3</code> / <code>4</code></td>
             </tr>
             <tr>
               <td>Sacudida vertical arriba / abajo</td>
-              <td>Acel. vertical ≥ 5 m/s² + frenado (100–300 ms), bloqueo 800 ms, pulso 500 ms + STOP</td>
-              <td>SUBIR_BRAZO / BAJAR_BRAZO</td>
+              <td>Acel. vertical ≥ 4 m/s² + frenado (50–420 ms), bloqueo 800 ms, pulso 500 ms + STOP</td>
+              <td>SUBIR / BAJAR</td>
               <td><code>5</code> / <code>6</code></td>
             </tr>
             <tr>

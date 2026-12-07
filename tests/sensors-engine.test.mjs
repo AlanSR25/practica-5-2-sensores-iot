@@ -51,12 +51,12 @@ test("O04: Inclinación lateral (Δgamma) -> GIRAR_IZQUIERDA / GIRAR_DERECHA", (
   assert.equal(der.gesture, "GIRAR_DERECHA");
 });
 
-test("O05: Rotación horizontal alpha cruzando 359°/0° -> CABINA_IZQUIERDA / CABINA_DERECHA", () => {
+test("O05: Rotación horizontal alpha cruzando 359°/0° -> GIRAR_IZQUIERDA / GIRAR_DERECHA", () => {
   const cal = { alpha: 355, beta: 20, gamma: 0 };
   const izq = evaluateOrientation({ valid: true, alpha: 20, beta: 20, gamma: 0 }, cal); // +25°
   const der = evaluateOrientation({ valid: true, alpha: 330, beta: 20, gamma: 0 }, cal); // -25°
-  assert.equal(izq.gesture, "CABINA_IZQUIERDA");
-  assert.equal(der.gesture, "CABINA_DERECHA");
+  assert.equal(izq.gesture, "GIRAR_IZQUIERDA");
+  assert.equal(der.gesture, "GIRAR_DERECHA");
 });
 
 test("O06: Conflicto simultáneo (beta + gamma activos) -> CONFLICT / immediateStop", () => {
@@ -94,7 +94,7 @@ test("S01: Proyección al eje vertical del mundo (teléfono horizontal y vertica
   assert.equal(projectLinearAccelToWorldZ({ x: 0, y: 7, z: 0 }, { beta: 90, gamma: 0 }), 7);
 });
 
-test("S02: Sacudida arriba + frenado contrario dispara SUBIR_PALA una sola vez y bloquea 800ms", () => {
+test("S02: Sacudida arriba + frenado contrario dispara SUBIR una sola vez y bloquea 800ms", () => {
   const det = new ShakeDetector({ thresholdMs2: 5, brakeMinMs: 80, brakeMaxMs: 320, cooldownMs: 800 });
   const ori = { valid: true, beta: 0, gamma: 0 };
 
@@ -103,24 +103,24 @@ test("S02: Sacudida arriba + frenado contrario dispara SUBIR_PALA una sola vez y
   assert.equal(r1.detected, false);
   assert.equal(r1.phase, "WAITING_BRAKE");
 
-  // Fase 2: frenado contrario -4.5 m/s² a los 150 ms -> confirma SUBIR_PALA
+  // Fase 2: frenado contrario -4.5 m/s² a los 150 ms -> confirma SUBIR
   const r2 = det.update({ linear: { x: 0, y: 0, z: -4.5 }, orientation: ori, timestampMs: 1150 });
   assert.equal(r2.detected, true);
-  assert.equal(r2.gesture, "SUBIR_PALA");
+  assert.equal(r2.gesture, "SUBIR");
 
-  // Rebote fuerte durante cooldown (800 ms) NO debe disparar BAJAR_PALA
+  // Rebote fuerte durante cooldown (800 ms) NO debe disparar BAJAR
   const r3 = det.update({ linear: { x: 0, y: 0, z: -8.0 }, orientation: ori, timestampMs: 1400 });
   assert.equal(r3.detected, false);
   assert.equal(r3.phase, "COOLDOWN");
 });
 
-test("S03: Sacudida abajo + frenado contrario dispara BAJAR_PALA", () => {
+test("S03: Sacudida abajo + frenado contrario dispara BAJAR", () => {
   const det = new ShakeDetector({ thresholdMs2: 5, brakeMinMs: 80, brakeMaxMs: 320, cooldownMs: 800 });
   const ori = { valid: true, beta: 0, gamma: 0 };
   det.update({ linear: { x: 0, y: 0, z: -6.5 }, orientation: ori, timestampMs: 2000 });
   const r2 = det.update({ linear: { x: 0, y: 0, z: 3.5 }, orientation: ori, timestampMs: 2180 });
   assert.equal(r2.detected, true);
-  assert.equal(r2.gesture, "BAJAR_PALA");
+  assert.equal(r2.gesture, "BAJAR");
 });
 
 // --- 3. CONTROLADOR DE SEGURIDAD (NEUTRAL, DEAD-MAN SWITCH, PULSO 500ms, ERROR) ---
@@ -178,9 +178,9 @@ test("C03: Sacudida emite pulso de 500ms seguido de DETENER automático", () => 
   ctrl.iniciar({ local: true });
   ctrl.setHoldEnabled(true);
 
-  ctrl.onShakeDetected("SUBIR_PALA");
+  ctrl.onShakeDetected("SUBIR");
   assert.equal(emitted.length, 1);
-  assert.equal(emitted[0].commandName, "SUBIR_PALA");
+  assert.equal(emitted[0].commandName, "SUBIR");
 
   // Simular cumplimiento de 500ms -> debe emitir DETENER
   assert.ok(scheduledFn, "Debe programar timer de 500ms");

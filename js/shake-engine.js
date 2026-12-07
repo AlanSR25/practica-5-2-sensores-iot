@@ -125,7 +125,7 @@ export class ShakeDetector {
       (this.firstSign === -1 && worldZ >= oppositeBrakeThreshold);
 
     if (dt >= brakeMinMs && isOppositeBrake) {
-      const gesture = this.firstSign === 1 ? "SUBIR_PALA" : "BAJAR_PALA";
+      const gesture = this.firstSign === 1 ? "SUBIR" : "BAJAR";
       this.phase = "COOLDOWN";
       this.cooldownUntilMs = ts + cooldownMs;
       this.firstSign = 0;

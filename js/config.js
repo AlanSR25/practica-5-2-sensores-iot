@@ -50,17 +50,14 @@ export const CONFIG = {
     shakePulseMs: 500,        // Duración de pulso simulado antes de emitir DETENER: 500 ms
   },
 
-  // Mapa simbólico gesto -> código real del catálogo en Amazon RDS (sin inventar códigos)
-  // Nota: En el catálogo real de la excavadora (códigos 1..9), los giros horizontales usan 3 y 4.
+  // Mapa simbólico gesto -> código real del catálogo en MySQL (códigos 1..9 de la grúa)
   GESTURE_TO_CODE: {
     AVANZAR: 1,
     RETROCEDER: 2,
     GIRAR_IZQUIERDA: 3,
     GIRAR_DERECHA: 4,
-    CABINA_IZQUIERDA: 3,
-    CABINA_DERECHA: 4,
-    SUBIR_PALA: 5,
-    BAJAR_PALA: 6,
+    SUBIR: 5,
+    BAJAR: 6,
     LUCES: 7,
     GRABAR_SECUENCIA: 8,
     DETENER: 9,
