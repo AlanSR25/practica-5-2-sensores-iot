@@ -3,10 +3,29 @@
  * Utiliza exclusivamente textContent para datos remotos (prevención XSS).
  */
 
-import { SystemState } from "./command-controller.js";
-import { WsStatus } from "./ws-client.js";
+import { SystemState } from "./command-controller.js?v=20261206b";
+import { WsStatus } from "./ws-client.js?v=20261206b";
 
 const MAX_CONSOLE_LINES = 60;
+
+const SHORT_GESTURE_LABELS = {
+  AVANZAR: "AVANZAR",
+  RETROCEDER: "ATRÁS",
+  GIRAR_IZQUIERDA: "IZQ",
+  GIRAR_DERECHA: "DER",
+  SUBIR: "SUBIR",
+  BAJAR: "BAJAR",
+  LUCES: "LUZ",
+  GRABAR_SECUENCIA: "GRABAR",
+  DETENER: "DETENER",
+  NEUTRAL: "NEUTRAL",
+  CONFLICTO: "CONFLICTO",
+  INVALIDO: "SIN SEÑAL",
+};
+
+function shortGestureLabel(gesture) {
+  return SHORT_GESTURE_LABELS[gesture] || gesture || "NEUTRAL";
+}
 
 export class SensorUiManager {
   constructor() {
@@ -84,7 +103,11 @@ export class SensorUiManager {
       authPassword: document.getElementById("authPassword"),
       authApiUrl: document.getElementById("authApiUrl"),
       authErrorAlert: document.getElementById("authErrorAlert"),
+      guideCards: Array.from(document.querySelectorAll(".sensor-guide-card[data-gesture]")),
     };
+
+    this._alertTimer = null;
+    this._pulseTimer = null;
 
     this.authModal =
       this.dom.modalAuthEl && window.bootstrap?.Modal
@@ -95,12 +118,20 @@ export class SensorUiManager {
   showAlert(message, type = "info") {
     const el = this.dom.alertFeedback;
     if (!el) return;
-    el.className = `alert alert-${type} py-2 small mb-3`;
+    el.className = `alert alert-${type} alert-floating py-2 px-3 small mb-0`;
     el.textContent = message;
     el.classList.remove("d-none");
+    if (this._alertTimer) clearTimeout(this._alertTimer);
+    if (type !== "danger") {
+      this._alertTimer = setTimeout(() => this.hideAlert(), 4500);
+    }
   }
 
   hideAlert() {
+    if (this._alertTimer) {
+      clearTimeout(this._alertTimer);
+      this._alertTimer = null;
+    }
     this.dom.alertFeedback?.classList.add("d-none");
   }
 
@@ -198,8 +229,8 @@ export class SensorUiManager {
       this.dom.badgeEstadoSistema.textContent = state;
     }
     if (this.dom.badgeModoOperacion) {
-      this.dom.badgeModoOperacion.className = armed ? "badge bg-danger" : "badge bg-info text-dark";
-      this.dom.badgeModoOperacion.textContent = armed ? "ENVÍO REAL ARMADO (AWS)" : "MODO LOCAL (Simulación)";
+      this.dom.badgeModoOperacion.className = armed ? "badge bg-danger status-pill-compact" : "badge bg-info text-dark status-pill-compact";
+      this.dom.badgeModoOperacion.textContent = armed ? "ARMADO (AWS)" : "LOCAL";
     }
     if (this.dom.btnArmarEnvio) {
       this.dom.btnArmarEnvio.className = armed
@@ -214,7 +245,24 @@ export class SensorUiManager {
     this.dom.btnHoldEnable.classList.toggle("holding", holding);
     this.dom.btnHoldEnable.setAttribute("aria-pressed", String(holding));
     if (this.dom.txtHoldEnable) {
-      this.dom.txtHoldEnable.textContent = holding ? "HABILITADO · MOVIENDO" : "MANTÉN PRESIONADO PARA MOVER";
+      this.dom.txtHoldEnable.textContent = holding ? "ACTIVO · MOVIENDO" : "MANTÉN PARA MOVER";
+    }
+  }
+
+  setActiveGestureCard(gesture, pulseMs = 0) {
+    if (!this.dom.guideCards?.length) return;
+    const normalized = gesture === "NEUTRAL" ? "DETENER" : gesture;
+    if (this._pulseTimer) {
+      clearTimeout(this._pulseTimer);
+      this._pulseTimer = null;
+    }
+    this.dom.guideCards.forEach((card) => {
+      card.classList.toggle("is-active", card.dataset.gesture === normalized);
+    });
+    if (pulseMs > 0) {
+      this._pulseTimer = setTimeout(() => {
+        this.dom.guideCards.forEach((card) => card.classList.remove("is-active"));
+      }, pulseMs);
     }
   }
 
@@ -263,8 +311,10 @@ export class SensorUiManager {
       const ry = Math.max(-45, Math.min(45, relGamma));
       this.dom.phone3dModel.style.transform = `rotateX(${-rx}deg) rotateY(${ry}deg)`;
     }
+    const shortLabel = shortGestureLabel(evaluation?.gesture || "NEUTRAL");
+
     if (this.dom.phoneScreenLabel) {
-      this.dom.phoneScreenLabel.textContent = `${evaluation?.gesture || "NEUTRAL"} (${relBeta}° / ${relGamma}°)`;
+      this.dom.phoneScreenLabel.textContent = `${shortLabel}\n${relBeta}° / ${relGamma}°`;
     }
     if (this.dom.compassNeedle) {
       this.dom.compassNeedle.style.transform = `rotate(${-relAlpha}deg)`;
@@ -274,14 +324,17 @@ export class SensorUiManager {
     }
     if (this.dom.badgeNeutralStatus) {
       this.dom.badgeNeutralStatus.className = evaluation?.isNeutral
-        ? "badge bg-success"
-        : "badge bg-warning text-dark";
+        ? "badge bg-success status-pill-compact"
+        : "badge bg-warning text-dark status-pill-compact";
       this.dom.badgeNeutralStatus.textContent = evaluation?.isNeutral
-        ? "Posición: NEUTRAL"
-        : `Posición: ${evaluation?.gesture || "ACTIVO"}`;
+        ? "NEUTRAL"
+        : shortLabel;
     }
-    if (this.dom.telGesto) this.dom.telGesto.textContent = evaluation?.gesture || "NEUTRAL";
+    if (this.dom.telGesto) this.dom.telGesto.textContent = shortLabel;
     if (this.dom.telGestoMeta) this.dom.telGestoMeta.textContent = evaluation?.reason || "";
+    if (!this._pulseTimer) {
+      this.setActiveGestureCard(evaluation?.gesture || "NEUTRAL");
+    }
   }
 
   updateMotionDisplay(linear, worldZ, source) {

@@ -83,12 +83,47 @@ select:focus-visible {
   background: #475569;
 }
 
+.alert-floating {
+  position: fixed;
+  bottom: 0.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1080;
+  width: min(92vw, 540px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+
+.status-header-row {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 32px;
+  overflow: hidden;
+}
+
+.status-pill-compact {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
 .phone-screen-label {
   font-size: 0.68rem;
   font-weight: 700;
   text-align: center;
   color: var(--accent-cyan);
-  line-height: 1.15;
+  line-height: 1.2;
+  height: 34px;
+  width: 100%;
+  white-space: pre-line;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .phone-home-bar {
@@ -149,9 +184,13 @@ select:focus-visible {
 
 /* Botón Dead-Man Switch (habilitación mantenida) */
 .btn-hold-enable {
-  min-height: 58px;
+  height: 60px;
   font-weight: 800;
+  font-size: 0.92rem;
   border-width: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
@@ -195,20 +234,83 @@ select:focus-visible {
   background: var(--bg-card-alt);
   border: 1px solid var(--border-subtle);
   border-radius: 0.65rem;
-  padding: 0.65rem;
+  padding: 0.55rem 0.45rem;
+  height: 100%;
+  min-height: 68px;
+  overflow: hidden;
 }
 
 .telemetry-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .telemetry-value {
-  font-size: 0.96rem;
+  font-size: 0.92rem;
   font-weight: 700;
   color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.telemetry-box small {
+  display: block;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tarjetas visuales de guía de movimientos del teléfono */
+.sensor-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 0.65rem;
+}
+
+.sensor-guide-card {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.3rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.sensor-guide-card.is-active {
+  border-color: var(--accent-cyan);
+  background: rgba(14, 165, 233, 0.16);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 8px 18px rgba(0, 0, 0, 0.35);
+  transform: translateY(-2px);
+}
+
+.sensor-guide-svg {
+  width: 68px;
+  height: 62px;
+  flex-shrink: 0;
+}
+
+.sensor-guide-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.02em;
+}
+
+.sensor-guide-desc {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  line-height: 1.2;
 }
 
 .console-box {

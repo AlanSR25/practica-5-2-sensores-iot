@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" data-bs-theme="dark">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,8 +8,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261206b" />
 </head>
+
 <body>
   <!-- Encabezado con 4 indicadores independientes y autenticación -->
   <header class="border-bottom border-secondary-subtle bg-black bg-opacity-50 py-2 sticky-top">
@@ -42,12 +44,12 @@
       <!-- Columna izquierda: Representación gráfica del teléfono, brújula, dead-man switch y controles -->
       <div class="col-12 col-lg-7">
         <section class="sensor-card p-3 h-100" aria-label="Control sensorial del teléfono">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div class="d-flex align-items-center gap-2">
-              <span id="badgeEstadoSistema" class="state-pill bg-secondary text-white">DESARMADO</span>
-              <span id="badgeModoOperacion" class="badge bg-info text-dark">MODO LOCAL (Simulación)</span>
+          <div class="status-header-row mb-3">
+            <div class="d-flex align-items-center gap-1 min-w-0">
+              <span id="badgeEstadoSistema" class="state-pill bg-secondary text-white status-pill-compact">DESARMADO</span>
+              <span id="badgeModoOperacion" class="badge bg-info text-dark status-pill-compact">LOCAL</span>
             </div>
-            <span id="badgeNeutralStatus" class="badge bg-dark border border-secondary">Posición: Sin calibrar</span>
+            <span id="badgeNeutralStatus" class="badge bg-dark border border-secondary status-pill-compact">NEUTRAL</span>
           </div>
 
           <!-- Representación gráfica del teléfono + brújula relativa -->
@@ -55,7 +57,7 @@
             <div class="phone-3d-wrap">
               <div id="phone3dModel" class="phone-3d" aria-hidden="true">
                 <div class="phone-notch"></div>
-                <div id="phoneScreenLabel" class="phone-screen-label">NEUTRAL<br/>0° / 0°</div>
+                <div id="phoneScreenLabel" class="phone-screen-label">NEUTRAL<br />0° / 0°</div>
                 <div class="phone-home-bar"></div>
               </div>
             </div>
@@ -120,24 +122,17 @@
           <!-- Botón de Habilitación Mantenida (Dead-man switch) + DETENER prioritario -->
           <div class="row g-2 mb-3">
             <div class="col-12 col-sm-6">
-              <button
-                id="btnHoldEnable"
-                type="button"
+              <button id="btnHoldEnable" type="button"
                 class="btn btn-outline-success btn-hold-enable w-100 d-flex align-items-center justify-content-center gap-2"
-                aria-pressed="false"
-              >
+                aria-pressed="false">
                 <i class="bi bi-hand-index-thumb-fill fs-5"></i>
-                <span id="txtHoldEnable">MANTÉN PRESIONADO PARA MOVER</span>
+                <span id="txtHoldEnable">MANTÉN PARA MOVER</span>
               </button>
             </div>
             <div class="col-12 col-sm-6">
-              <button
-                id="btnDetenerPrioritario"
-                type="button"
+              <button id="btnDetenerPrioritario" type="button"
                 class="btn btn-stop-emergency w-100 d-flex align-items-center justify-content-center gap-2"
-                accesskey="s"
-                aria-label="Detener inmediatamente comando 9 (Espacio o Escape)"
-              >
+                accesskey="s" aria-label="Detener inmediatamente comando 9 (Espacio o Escape)">
                 <i class="bi bi-octagon-fill fs-5"></i>
                 <span>DETENER (9) · [Espacio / Esc]</span>
               </button>
@@ -152,7 +147,8 @@
               </button>
             </div>
             <div class="col-6 col-sm-4">
-              <button id="btnDesactivarSensores" type="button" class="btn btn-outline-secondary btn-touch w-100" disabled>
+              <button id="btnDesactivarSensores" type="button" class="btn btn-outline-secondary btn-touch w-100"
+                disabled>
                 <i class="bi bi-power me-1"></i>Desactivar
               </button>
             </div>
@@ -187,7 +183,8 @@
               </div>
             </div>
             <small class="text-secondary d-block mt-2">
-              Inicia desarmado y en modo local. Exige posición neutral antes de armar y habilitación mantenida para emitir movimiento.
+              Inicia desarmado y en modo local. Exige posición neutral antes de armar y habilitación mantenida para
+              emitir movimiento.
             </small>
           </div>
 
@@ -297,11 +294,13 @@
           <div class="row g-2">
             <div class="col-4">
               <label for="inputTrackDeadzone" class="form-label small text-secondary mb-0">Inclinación (°)</label>
-              <input id="inputTrackDeadzone" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="5" max="25" value="10" />
+              <input id="inputTrackDeadzone" type="number"
+                class="form-control form-control-sm bg-dark text-white border-secondary" min="5" max="25" value="10" />
             </div>
             <div class="col-4">
               <label for="inputCabinDeadzone" class="form-label small text-secondary mb-0">Rotación α (°)</label>
-              <input id="inputCabinDeadzone" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="8" max="35" value="15" />
+              <input id="inputCabinDeadzone" type="number"
+                class="form-control form-control-sm bg-dark text-white border-secondary" min="8" max="35" value="15" />
             </div>
             <div class="col-4">
               <label for="inputShakeThreshold" class="form-label small text-secondary mb-0">Sacudida (m/s²)</label>
@@ -316,76 +315,134 @@
             <h2 class="h6 fw-bold text-white mb-0">
               <i class="bi bi-terminal text-success me-1"></i>Consola de Eventos
             </h2>
-            <button id="btnLimpiarConsola" type="button" class="btn btn-sm btn-outline-secondary py-0 px-2">Limpiar</button>
+            <button id="btnLimpiarConsola" type="button"
+              class="btn btn-sm btn-outline-secondary py-0 px-2">Limpiar</button>
           </div>
           <div id="consoleBox" class="console-box" role="log" aria-live="polite"></div>
         </section>
       </div>
     </div>
 
-    <!-- Tabla de correspondencia sensorial -->
-    <section class="sensor-card p-3 mt-3" aria-label="Correspondencia de gestos sensoriales">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <!-- Guía visual interactiva de movimientos del teléfono -->
+    <section class="sensor-card p-3 mt-3" aria-label="Guía visual de movimientos del teléfono">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h2 class="h6 fw-bold text-white mb-0">
-          <i class="bi bi-table text-info me-1"></i>Correspondencia Sensorial y Catálogo Real AWS
+          <i class="bi bi-phone-vibrate text-info me-1"></i>Guía Visual de Movimientos del Teléfono
         </h2>
         <small id="txtCatalogoEstado" class="text-secondary">Catálogo base cargado (inicia sesión para sincronizar con RDS)</small>
       </div>
-      <div class="table-responsive">
-        <table class="table table-dark table-sm table-hover mb-0 small">
-          <thead>
-            <tr>
-              <th>Sensor / Acción</th>
-              <th>Criterio Físico Calibrado</th>
-              <th>Comando</th>
-              <th>Código RDS</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Inclinación adelante (<code>beta</code>)</td>
-              <td><code>Δbeta &lt; −(10° + histéresis)</code> estable 250 ms</td>
-              <td>AVANZAR</td>
-              <td><code>1</code></td>
-            </tr>
-            <tr>
-              <td>Inclinación atrás (<code>beta</code>)</td>
-              <td><code>Δbeta &gt; +(10° + histéresis)</code> estable 250 ms</td>
-              <td>RETROCEDER</td>
-              <td><code>2</code></td>
-            </tr>
-            <tr>
-              <td>Inclinación lateral (<code>gamma</code>)</td>
-              <td><code>Δgamma &lt; −10°</code> / <code>&gt; +10°</code></td>
-              <td>GIRAR_IZQUIERDA / GIRAR_DERECHA</td>
-              <td><code>3</code> / <code>4</code></td>
-            </tr>
-            <tr>
-              <td>Rotación horizontal (<code>alpha</code>)</td>
-              <td><code>Δalpha</code> circular (−180°…180°) &gt; ±15°</td>
-              <td>GIRAR_IZQUIERDA / GIRAR_DERECHA</td>
-              <td><code>3</code> / <code>4</code></td>
-            </tr>
-            <tr>
-              <td>Sacudida vertical arriba / abajo</td>
-              <td>Acel. vertical ≥ 4 m/s² + frenado (50–420 ms), bloqueo 800 ms, pulso 500 ms + STOP</td>
-              <td>SUBIR / BAJAR</td>
-              <td><code>5</code> / <code>6</code></td>
-            </tr>
-            <tr>
-              <td>Botones táctiles auxiliares</td>
-              <td>Accionamiento directo en pantalla</td>
-              <td>LUZ / GRABAR_SECUENCIA</td>
-              <td><code>7</code> / <code>8</code></td>
-            </tr>
-            <tr>
-              <td>Neutral / Soltar botón / Conflicto</td>
-              <td>Prioridad inmediata o pérdida de datos</td>
-              <td><span class="badge bg-danger">DETENER</span></td>
-              <td><code>9</code></td>
-            </tr>
-          </tbody>
-        </table>
+
+      <div id="sensorGuideGrid" class="sensor-guide-grid">
+        <!-- 1: AVANZAR -->
+        <div class="sensor-guide-card" data-gesture="AVANZAR">
+          <svg class="sensor-guide-svg" viewBox="0 0 80 72" fill="none" aria-hidden="true">
+            <path d="M40 6 L40 24 M33 13 L40 6 L47 13" stroke="#22c55e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(40 46) scale(1 0.72)">
+              <rect x="-15" y="-22" width="30" height="44" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+              <line x1="-6" y1="-16" x2="6" y2="-16" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="0" cy="16" r="2" fill="#38bdf8"/>
+            </g>
+          </svg>
+          <div class="sensor-guide-title">AVANZAR <span class="badge bg-success ms-1">#1</span></div>
+          <div class="sensor-guide-desc">Inclina el teléfono hacia adelante</div>
+        </div>
+
+        <!-- 2: RETROCEDER -->
+        <div class="sensor-guide-card" data-gesture="RETROCEDER">
+          <svg class="sensor-guide-svg" viewBox="0 0 80 72" fill="none" aria-hidden="true">
+            <g transform="translate(40 26) scale(1 0.72)">
+              <rect x="-15" y="-22" width="30" height="44" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+              <line x1="-6" y1="-16" x2="6" y2="-16" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="0" cy="16" r="2" fill="#38bdf8"/>
+            </g>
+            <path d="M40 48 L40 66 M33 59 L40 66 L47 59" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="sensor-guide-title">ATRÁS <span class="badge bg-info text-dark ms-1">#2</span></div>
+          <div class="sensor-guide-desc">Inclina el teléfono hacia atrás</div>
+        </div>
+
+        <!-- 3: GIRAR IZQUIERDA -->
+        <div class="sensor-guide-card" data-gesture="GIRAR_IZQUIERDA">
+          <svg class="sensor-guide-svg" viewBox="0 0 80 72" fill="none" aria-hidden="true">
+            <path d="M26 36 L8 36 M15 29 L8 36 L15 43" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(48 36) rotate(-18)">
+              <rect x="-13" y="-22" width="26" height="44" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+              <line x1="-5" y1="-16" x2="5" y2="-16" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <div class="sensor-guide-title">IZQUIERDA <span class="badge bg-warning text-dark ms-1">#3</span></div>
+          <div class="sensor-guide-desc">Inclina o gira a la izquierda</div>
+        </div>
+
+        <!-- 4: GIRAR DERECHA -->
+        <div class="sensor-guide-card" data-gesture="GIRAR_DERECHA">
+          <svg class="sensor-guide-svg" viewBox="0 0 80 72" fill="none" aria-hidden="true">
+            <g transform="translate(32 36) rotate(18)">
+              <rect x="-13" y="-22" width="26" height="44" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+              <line x1="-5" y1="-16" x2="5" y2="-16" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <path d="M54 36 L72 36 M65 29 L72 36 L65 43" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="sensor-guide-title">DERECHA <span class="badge bg-warning text-dark ms-1">#4</span></div>
+          <div class="sensor-guide-desc">Inclina o gira a la derecha</div>
+        </div>
+
+        <!-- 5: SUBIR -->
+        <div class="sensor-guide-card" data-gesture="SUBIR">
+          <svg class="sensor-guide-svg" viewBox="0 0 80 72" fill="none" aria-hidden="true">
+            <rect x="27" y="20" width="26" height="42" rx="5" fill="#1e293b" stroke="#22c55e" stroke-width="2.5"/>
+            <line x1="35" y1="26" x2="45" y2="26" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            <path d="M16 48 L16 14 M10 20 L16 14 L22 20" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M64 48 L64 14 M58 20 L64 14 L70 20" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M34 12 L40 6 L46 12" stroke="#86efac" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="sensor-guide-title">SUBIR <span class="badge bg-success ms-1">#5</span></div>
+          <div class="sensor-guide-desc">Sacude rápido hacia ARRIBA</div>
+        </div>
+
+        <!-- 6: BAJAR -->
+        <div class="sensor-guide-card" data-gesture="BAJAR">
+          <svg class="sensor-guide-svg" viewBox="0 0 80 72" fill="none" aria-hidden="true">
+            <rect x="27" y="10" width="26" height="42" rx="5" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/>
+            <line x1="35" y1="16" x2="45" y2="16" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            <path d="M16 24 L16 58 M10 52 L16 58 L22 52" stroke="#fb923c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M64 24 L64 58 M58 52 L64 58 L70 52" stroke="#fb923c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M34 60 L40 66 L46 60" stroke="#fdba74" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="sensor-guide-title">BAJAR <span class="badge bg-warning text-dark ms-1">#6</span></div>
+          <div class="sensor-guide-desc">Sacude rápido hacia ABAJO</div>
+        </div>
+
+        <!-- 7: LUZ -->
+        <div class="sensor-guide-card" data-gesture="LUCES">
+          <svg class="sensor-guide-svg" viewBox="0 0 80 72" fill="none" aria-hidden="true">
+            <circle cx="40" cy="30" r="14" fill="rgba(250,204,21,0.18)" stroke="#facc15" stroke-width="2.5"/>
+            <path d="M34 45 H46 M36 51 H44" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M40 8 V12 M18 30 H14 M66 30 H62 M24 14 L27 17 M56 14 L53 17" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <div class="sensor-guide-title">LUCES <span class="badge bg-warning text-dark ms-1">#7</span></div>
+          <div class="sensor-guide-desc">Botón táctil Luces On/Off</div>
+        </div>
+
+        <!-- 8: GRABAR -->
+        <div class="sensor-guide-card" data-gesture="GRABAR_SECUENCIA">
+          <svg class="sensor-guide-svg" viewBox="0 0 80 72" fill="none" aria-hidden="true">
+            <circle cx="40" cy="36" r="18" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="2.5"/>
+            <circle cx="40" cy="36" r="8" fill="#ef4444"/>
+          </svg>
+          <div class="sensor-guide-title">GRABAR <span class="badge bg-info text-dark ms-1">#8</span></div>
+          <div class="sensor-guide-desc">Botón táctil Grabar / Play</div>
+        </div>
+
+        <!-- 9: DETENER -->
+        <div class="sensor-guide-card" data-gesture="DETENER">
+          <svg class="sensor-guide-svg" viewBox="0 0 80 72" fill="none" aria-hidden="true">
+            <polygon points="31,14 49,14 62,27 62,45 49,58 31,58 18,45 18,27" fill="rgba(239,68,68,0.2)" stroke="#ef4444" stroke-width="2.6"/>
+            <rect x="32" y="28" width="16" height="16" rx="2" fill="#ef4444"/>
+          </svg>
+          <div class="sensor-guide-title">DETENER <span class="badge bg-danger ms-1">#9</span></div>
+          <div class="sensor-guide-desc">Suelta el botón o ponlo plano</div>
+        </div>
       </div>
     </section>
   </main>
@@ -405,11 +462,13 @@
           <form id="formAuth">
             <div class="mb-3">
               <label for="authCorreo" class="form-label small text-secondary">Correo registrado en AWS</label>
-              <input id="authCorreo" type="email" class="form-control bg-dark text-white border-secondary" required autocomplete="username" placeholder="usuario@dominio.com" />
+              <input id="authCorreo" type="email" class="form-control bg-dark text-white border-secondary" required
+                autocomplete="username" placeholder="usuario@dominio.com" />
             </div>
             <div class="mb-3">
               <label for="authPassword" class="form-label small text-secondary">Contraseña</label>
-              <input id="authPassword" type="password" class="form-control bg-dark text-white border-secondary" required autocomplete="current-password" placeholder="••••••••" />
+              <input id="authPassword" type="password" class="form-control bg-dark text-white border-secondary" required
+                autocomplete="current-password" placeholder="••••••••" />
             </div>
             <button type="submit" class="btn btn-info text-dark fw-bold w-100 btn-touch mb-2">
               <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión y Conectar WSS
@@ -432,12 +491,14 @@
         Desarrollado por <strong class="text-white">Alan Santiago Rodríguez</strong> (Matrícula: 22200767) · 2026
       </p>
       <small class="text-secondary">
-        TecNM Campus Pachuca · Implementación de Soluciones IoT · Práctica 5.2 Electrónica Sensorial (GitHub Pages + AWS REST/WSS)
+        TecNM Campus Pachuca · Implementación de Soluciones IoT · Práctica 5.2 Electrónica Sensorial (GitHub Pages + AWS
+        REST/WSS)
       </small>
     </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=20261206b"></script>
 </body>
+
 </html>

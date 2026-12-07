@@ -3,18 +3,18 @@
  * Une SensorManager, OrientationEngine, ShakeDetector, CommandController, ApiClient, WsClient y UI.
  */
 
-import { CONFIG } from "./config.js";
-import { SensorManager } from "./sensor-manager.js";
+import { CONFIG } from "./config.js?v=20261206b";
+import { SensorManager } from "./sensor-manager.js?v=20261206b";
 import {
   OrientationFilter,
   buildOrientationCalibration,
   evaluateOrientation,
-} from "./orientation-engine.js";
-import { ShakeDetector } from "./shake-engine.js";
-import { CommandController } from "./command-controller.js";
-import { ApiClient, createRestCommandAdapter } from "./api-client.js";
-import { WsClient, WsStatus } from "./ws-client.js";
-import { SensorUiManager } from "./ui.js";
+} from "./orientation-engine.js?v=20261206b";
+import { ShakeDetector } from "./shake-engine.js?v=20261206b";
+import { CommandController } from "./command-controller.js?v=20261206b";
+import { ApiClient, createRestCommandAdapter } from "./api-client.js?v=20261206b";
+import { WsClient, WsStatus } from "./ws-client.js?v=20261206b";
+import { SensorUiManager } from "./ui.js?v=20261206b";
 
 const ui = new SensorUiManager();
 const api = new ApiClient();
@@ -140,6 +140,7 @@ function processMotionSample(motion) {
 
   if (res.detected) {
     ui.log("SACUDIDA", res.reason, "success");
+    ui.setActiveGestureCard(res.gesture, 900);
     controller.onShakeDetected(res.gesture, `SENSOR_${res.gesture}`);
   }
 }
@@ -329,8 +330,14 @@ function bindEvents() {
   });
 
   // Controles táctiles de mecanismos restantes (Luces 7 y Grabar 8)
-  ui.dom.btnMecanismoLuces?.addEventListener("click", () => controller.enviarMecanismoDirecto("LUCES", "BOTON_LUCES"));
-  ui.dom.btnMecanismoGrabar?.addEventListener("click", () => controller.enviarMecanismoDirecto("GRABAR_SECUENCIA", "BOTON_GRABAR"));
+  ui.dom.btnMecanismoLuces?.addEventListener("click", () => {
+    ui.setActiveGestureCard("LUCES", 800);
+    controller.enviarMecanismoDirecto("LUCES", "BOTON_LUCES");
+  });
+  ui.dom.btnMecanismoGrabar?.addEventListener("click", () => {
+    ui.setActiveGestureCard("GRABAR_SECUENCIA", 800);
+    controller.enviarMecanismoDirecto("GRABAR_SECUENCIA", "BOTON_GRABAR");
+  });
 
   // Umbrales ajustables
   ui.dom.inputShakeThreshold?.addEventListener("change", () => {
@@ -466,17 +473,17 @@ function bindEvents() {
 
   // Botón Probar dentro del modal de Login: inicia sesión, conecta WSS, activa sensores y arma automáticamente
   ui.dom.btnProbarModal?.addEventListener("click", async () => {
+    const btn = ui.dom.btnProbarModal;
+    const originalHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = "Conectando...";
+    ui.dom.authErrorAlert?.classList.add("d-none");
+
     try {
       ui.hideAlert();
-      ui.authModal?.hide();
       autoArmPending = true;
 
-      if (!api.getToken()) {
-        const res = await api.login("cliente1@gmail.com", "Cliente123!");
-        ui.setAuthUser(res.usuario);
-        ui.log("PROBAR", `Sesión rápida iniciada (${res.usuario.correo}).`, "success");
-      }
-
+      // 1) Solicitar permisos de sensores primero (requerido en iOS dentro del gesto del clic)
       if (!sensorManager.active) {
         try {
           orientationFilter.reset();
@@ -489,13 +496,28 @@ function bindEvents() {
         }
       }
 
+      // 2) Iniciar sesión rápida con cuenta de pruebas
+      const res = await api.login("cliente1@gmail.com", "Cliente123!");
+      ui.setAuthUser(res.usuario);
+      ui.authModal?.hide();
+      ui.log("PROBAR", `Sesión rápida iniciada (${res.usuario.correo}).`, "success");
+      ui.showAlert(`Sesión iniciada como ${res.usuario.correo}. Conectando WSS...`, "info");
+
+      // 3) Verificar salud, sincronizar vehículos/catálogo y conectar WSS
       await checkHealth();
       await sincronizarCatalogoYVehiculos();
       conectarWssUnidad();
     } catch (err) {
       autoArmPending = false;
+      if (ui.dom.authErrorAlert) {
+        ui.dom.authErrorAlert.textContent = `No se pudo entrar en modo Probar: ${err.message}`;
+        ui.dom.authErrorAlert.classList.remove("d-none");
+      }
       ui.showAlert(`Error en acceso rápido Probar: ${err.message}`, "danger");
       ui.log("ERROR", `Probar falló: ${err.message}`, "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
     }
   });
 

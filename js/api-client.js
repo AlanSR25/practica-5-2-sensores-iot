@@ -3,7 +3,7 @@
  * Consume los contratos reales de FastAPI en AWS sin secretos embebidos.
  */
 
-import { CONFIG } from "./config.js";
+import { CONFIG } from "./config.js?v=20261206b";
 
 const TOKEN_KEY = "sensor_iot_jwt_token";
 const USER_KEY = "sensor_iot_user_info";
@@ -11,7 +11,13 @@ const API_URL_KEY = "sensor_iot_api_base_url";
 
 export class ApiClient {
   constructor() {
-    this.baseUrl = sessionStorage.getItem(API_URL_KEY) || CONFIG.API_BASE_URL;
+    const stored = sessionStorage.getItem(API_URL_KEY);
+    if (stored && stored.includes("trycloudflare.com")) {
+      sessionStorage.removeItem(API_URL_KEY);
+      this.baseUrl = CONFIG.API_BASE_URL;
+    } else {
+      this.baseUrl = stored || CONFIG.API_BASE_URL;
+    }
   }
 
   setBaseUrl(url) {
