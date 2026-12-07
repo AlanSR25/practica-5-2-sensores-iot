@@ -3,7 +3,7 @@
  * Sin secretos, contraseñas ni tokens hardcodeados. Compatible con GitHub Pages (rutas relativas).
  */
 
-const DEFAULT_API_HOST = "thomson-genetics-breaking-blond.trycloudflare.com";
+const DEFAULT_API_HOST = "impulsatuweb.com.mx/iot-api";
 
 export const CONFIG = {
   // Endpoints reales del backend Python/FastAPI en AWS EC2 (vía Cloudflare HTTPS/WSS)
