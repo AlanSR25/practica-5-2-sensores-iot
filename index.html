@@ -17,7 +17,37 @@
     <div class="container">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2">
-          <img src="assets/icons/favicon.svg" alt="Icono Sensores IoT" width="32" height="32" />
+          <div class="dropdown">
+            <button
+              class="btn btn-sm btn-dark border border-info-subtle rounded-3 p-1 d-flex align-items-center gap-1 dropdown-toggle"
+              type="button" data-bs-toggle="dropdown" aria-expanded="false"
+              title="Cambiar entre Cámara, Giroscopio y Voz">
+              <img src="assets/icons/logo-impulsa-tu-web.png" alt="Impulsa Tu Web" width="32" height="32"
+                class="rounded-2 object-fit-cover" />
+            </button>
+            <ul class="dropdown-menu dropdown-menu-dark border border-info shadow-lg">
+              <li><h6 class="dropdown-header text-info">Cambiar modo de control</h6></li>
+              <li>
+                <a class="dropdown-item d-flex align-items-center gap-2"
+                  href="https://practica-5-1-cv-iot-psi.vercel.app/">
+                  <i class="bi bi-camera-video text-info"></i>Cámara (Visión CV · 5.1)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item active d-flex align-items-center justify-content-between gap-3"
+                  href="https://alansr25.github.io/practica-5-2-sensores-iot/">
+                  <span><i class="bi bi-phone-vibrate me-2"></i>Giroscopio (Sensores · 5.2)</span>
+                  <span class="badge bg-info text-dark">Actual</span>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item d-flex align-items-center gap-2"
+                  href="https://alansr25.github.io/practica-5-3-ia-iot/">
+                  <i class="bi bi-mic-fill text-success"></i>Voz / IA (5.3)
+                </a>
+              </li>
+            </ul>
+          </div>
           <div>
             <h1 class="h6 mb-0 fw-bold text-white">Práctica 5.2 · Electrónica Sensorial IoT</h1>
             <small class="text-secondary">Giroscopio + Acelerómetro · REST &amp; WSS AWS (Sin Hardware Físico)</small>
@@ -304,7 +334,9 @@
             </div>
             <div class="col-4">
               <label for="inputShakeThreshold" class="form-label small text-secondary mb-0">Sacudida (m/s²)</label>
-              <input id="inputShakeThreshold" type="number" class="form-control form-control-sm bg-dark text-white border-secondary" min="2" max="15" step="0.5" value="4" />
+              <input id="inputShakeThreshold" type="number"
+                class="form-control form-control-sm bg-dark text-white border-secondary" min="2" max="15" step="0.5"
+                value="4" />
             </div>
           </div>
         </section>
